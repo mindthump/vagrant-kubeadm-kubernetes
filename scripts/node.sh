@@ -15,4 +15,9 @@ sudo cp -i $config_path/config /home/vagrant/.kube/
 sudo chown 1000:1000 /home/vagrant/.kube/config
 NODENAME=$(hostname -s)
 kubectl label node $(hostname -s) node-role.kubernetes.io/worker=worker
+
+# For local path provisioners
+sudo mkdir -p /data
+sudo chown -R 1000:1000 /data
+sudo chmod -R 775 /data
 EOF
