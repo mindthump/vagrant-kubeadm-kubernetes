@@ -1,0 +1,20 @@
+set -o vi
+
+alias now="date -u +%Y%m%d_%H%M%SZ"
+alias h=history
+
+source <(kubectl completion bash)
+alias k=kubectl
+complete -o default -F __start_kubectl k
+alias keti='kubectl exec -ti'
+kns ()
+{
+  kubectl config view --minify -o jsonpath='{..namespace}{"\n"}'
+}
+alias kcn='kubectl config set-context --current --namespace'
+alias kgpaw='kubectl get pods -A -o wide'
+alias kgaaw='kubectl get --all-namespaces --output wide all,pv,pvc,sc,cm'
+alias kgaaj='kubectl get --all-namespaces --output json all,pv,pvc,sc,cm'
+alias kgaay='kubectl get --all-namespaces --output yaml all,pv,pvc,sc,cm'
+
+alias h=history
