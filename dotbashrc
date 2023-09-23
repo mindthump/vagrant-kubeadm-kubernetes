@@ -1,4 +1,5 @@
 set -o vi
+export EDITOR=/usr/bin/vim
 
 alias now="date -u +%Y%m%d_%H%M%SZ"
 alias h=history
@@ -7,14 +8,14 @@ source <(kubectl completion bash)
 alias k=kubectl
 complete -o default -F __start_kubectl k
 alias keti='kubectl exec -ti'
-kns ()
-{
-  kubectl config view --minify -o jsonpath='{..namespace}{"\n"}'
-}
-alias kcn='kubectl config set-context --current --namespace'
+alias kx='f() { [ "$1" ] && kubectl config use-context $1 || kubectl config current-context ; } ; f'
+alias kn='f() { [ "$1" ] && kubectl config set-context --current --namespace $1 || kubectl config view --minify | grep namespace | cut -d" " -f6 ; } ; f'
+
 alias kgpaw='kubectl get pods -A -o wide'
 alias kgaaw='kubectl get --all-namespaces --output wide all,pv,pvc,sc,cm'
 alias kgaaj='kubectl get --all-namespaces --output json all,pv,pvc,sc,cm'
 alias kgaay='kubectl get --all-namespaces --output yaml all,pv,pvc,sc,cm'
 
 alias h=history
+
+source /home/vagrant/.config/broot/launcher/bash/br
