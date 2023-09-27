@@ -17,5 +17,3 @@ alias kgaaj='kubectl get --all-namespaces --output json all,pv,pvc,sc,cm'
 alias kgaay='kubectl get --all-namespaces --output yaml all,pv,pvc,sc,cm'
 
 alias h=history
-
-source /home/vagrant/.config/broot/launcher/bash/br
