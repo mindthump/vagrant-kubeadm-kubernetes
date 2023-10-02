@@ -76,15 +76,20 @@ sudo apt-get install -y kubelet="$KUBERNETES_VERSION" kubectl="$KUBERNETES_VERSI
 sudo apt-get update -y
 sudo apt-get install -y jq
 
-echo "⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎  EJC Tools"
-apt install -y build-essential bash-completion 
-sudo -u vagrant /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-(echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> /home/vagrant/.profile
-sudo -i -u vagrant brew install gcc jless ijq nmap iptables iproute2 ctop bat httpie htop mc neovim the_silver_searcher tmux exa etcd broot
-echo "⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎  EJC Tools"
-
 local_ip="$(ip --json a s | jq -r '.[] | if .ifname == "eth1" then .addr_info[] | if .family == "inet" then .local else empty end else empty end')"
 cat > /etc/default/kubelet << EOF
 KUBELET_EXTRA_ARGS=--node-ip=$local_ip
 ${ENVIRONMENT}
 EOF
+
+echo "⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎  EJC Tools"
+sudo apt install -y build-essential bash-completion gcc bat neovim
+sudo mv /usr/bin/batcat /usr/bin/bat
+sudo -u vagrant /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+(echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> /home/vagrant/.profile
+# sudo -i -u vagrant brew install jless ijq nmap iptables iproute2 ctop httpie htop mc the_silver_searcher tmux exa etcd broot
+# Include command defaults that come in exam environment ("k" alias, completion)
+cat /vagrant/dotbashrc >> .bashrc
+sudo cp .bashrc /root/.bashrc
+touch .hushlogin
+echo "⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎  EJC Tools"
