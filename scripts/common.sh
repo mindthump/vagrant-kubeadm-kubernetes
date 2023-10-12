@@ -74,8 +74,10 @@ echo "deb [signed-by=/etc/apt/keyrings/kubernetes-archive-keyring.gpg] https://a
 sudo apt-get update -y
 sudo apt-get install -y kubelet="$KUBERNETES_VERSION" kubectl="$KUBERNETES_VERSION" kubeadm="$KUBERNETES_VERSION"
 sudo apt-get update -y
-sudo apt-get install -y jq
+# This comes in the CKA environment, install it here in case we don't set up the rest of our custom tools
+sudo apt-get install -y jq bash-completion
 
+# This is ONLY because of the way Vagrant sets up IP Addresses
 local_ip="$(ip --json a s | jq -r '.[] | if .ifname == "eth1" then .addr_info[] | if .family == "inet" then .local else empty end else empty end')"
 cat > /etc/default/kubelet << EOF
 KUBELET_EXTRA_ARGS=--node-ip=$local_ip
@@ -83,13 +85,29 @@ ${ENVIRONMENT}
 EOF
 
 echo "⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎⬇︎  EJC Tools"
-sudo apt install -y build-essential bash-completion gcc bat neovim
+# Include command defaults that come in exam environment
+cat <<EOF | tee -a .bashrc
+alias k=kubectl
+source <(kubectl completion bash)
+complete -o default -F __start_kubectl k
+export KUBECONFIG=/vagrant/configs/config
+EOF
+
+# Exclude for installation practice environment
+cat <<EOF | tee -a .bashrc
+set -o vi; export EDITOR=vim; LESS=-S do="--dry-run=client -o yaml"; alias h=history
+alias kgaa="kubectl get all -A | less -S" kaf="kubectl apply -f"
+alias kx='f() { [ "$1" ] && kubectl config use-context $1 || kubectl config current-context ; } ; f'
+alias kn='f() { [ "$1" ] && kubectl config set-context --current --namespace $1 || kubectl config view --minify | grep namespace | cut -d" " -f6 ; } ; f'
+bind -x '"\C-l": clear'
+EOF
+
+sudo cp .bashrc /root/.bashrc
+
+# EXTRA TOOLS
+sudo apt install -y build-essential gcc bat neovim
 sudo mv /usr/bin/batcat /usr/bin/bat
 sudo -u vagrant /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 (echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> /home/vagrant/.profile
-# sudo -i -u vagrant brew install jless ijq nmap iptables iproute2 ctop httpie htop mc the_silver_searcher tmux exa etcd broot
-# Include command defaults that come in exam environment ("k" alias, completion)
-cat /vagrant/dotbashrc >> .bashrc
-sudo cp .bashrc /root/.bashrc
-touch .hushlogin
+sudo -i -u vagrant brew install jless ijq nmap iptables iproute2 ctop httpie htop mc the_silver_searcher tmux exa etcd broot
 echo "⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎  EJC Tools"
