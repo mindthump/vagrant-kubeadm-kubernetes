@@ -1,99 +1,46 @@
 # Upgrade Kubernetes
 
-<!--TOC-->
+## CONTROL PLANE NODE
 
-## CONTROL PLANE NODES
-
-### Prep control plane
+##### Unhold packages; install `kubeadm`; upgrade cluster; drain master; install and restart `kubelet`; hold packages
 
 <pre>
-sudo apt <span style=color:red>update</span>
-sudo <span style=color:red>apt-cache madison</span> kubeadm  <span style=color:green># get version numbers</span>
-</pre>
-
-### kubeadm
-
-#### install
-<pre>
-sudo <span style=color:red>apt-mark unhold</span> kubeadm
 apt <span style=color:red>update</span>
-sudo apt <span style=color:red>install</span> -y kubeadm=1.28.2-00
-sudo <span style=color:red>apt-mark hold</span> kubeadm
-</pre>
-<!--BREAK-->
-#### upgrade plan/apply
-<pre>
-sudo kubeadm <span style=color:red>upgrade plan</span>
-sudo kubeadm <span style=color:red>upgrade apply</span> v1.28.2  <span style=color:green><<== Note the 'v' !!</span>
-</pre>
-<span style=color:green>_Checkpoint: `kubectl version`_</span>
-
-### kubelet & kubectl
-
-#### drain
-<pre>
-kubectl <span style=color:red>drain</span> master-node --ignore-daemonsets <span style=color:blue>[ --delete-emptydir-data ]</span>
-</pre>
-#### install
-<pre>
-sudo <span style=color:red>apt-mark unhold</span> kubelet kubectl
+<span style=color:red>apt-mark unhold</span> kubeadm kubelet kubectl
+apt <span style=color:red>install</span> -y kubeadm=1.28.2-00
+kubeadm <span style=color:red>upgrade apply</span> v1.28.2  <span style=color:green><<== Note the 'v' !!</span>
+kubectl <span style=color:red>drain</span> master--ignore-daemonsets <span style=color:blue>[ --delete-emptydir-data ] [--force]</span>
 apt <span style=color:red>update</span>
-sudo apt <span style=color:red>install</span> -y kubelet=1.28.2-00 kubectl=1.28.2-00
-sudo <span style=color:red>apt-mark hold</span> kubelet kubectl
+apt <span style=color:red>install</span> -y kubelet=1.28.2-00 kubectl=1.28.2-00
+systemctl <span style=color:red>daemon-reload</span>
+systemctl <span style=color:red>restart kubelet</span>
+<span style=color:red>apt-mark hold</span> kubeadm kubelet kubectl
 </pre>
-#### restart
-<pre>
-sudo systemctl <span style=color:red>daemon-reload</span>
-sudo systemctl <span style=color:red>restart kubelet</span>
-</pre>
-#### uncordon
-<pre>
-kubectl <span style=color:red>uncordon</span> master-node
-</pre>
-<span style=color:green>_checkpoint: `kubectl get nodes`_</span>
 
-## WORKER NODES
+##### Uncordon master; <span style=color:green>untaint master;</span> drain workers (each before upgrade)
+<pre>
+kubectl <span style=color:red>uncordon</span> master
+kubectl taint master node-role.kubernetes.io/control-plane:NoSchedule-  <span style=color:green><<== Untaint only if instructed</span>
+kubectl <span style=color:red>drain</span> node01 --ignore-daemonsets <span style=color:blue>[ --delete-emptydir-data ] [--force]</span>
+</pre>
+
+## WORKER NODES (EACH)
+
+##### Unhold packages; install `kubeadm`; upgrade node; install and restart `kubelet`; hold packages
 
 <pre>
 ssh worker-node01
-sudo apt update
+apt update
+<span style=color:red>apt-mark unhold</span> kubeadm kubelet kubectl
+apt <span style=color:red>install</span> -y kubeadm=1.28.2-00
+kubeadm <span style=color:red>upgrade node</span>
+apt <span style=color:red>install</span> -y kubelet=1.28.2-00 kubectl=1.28.2-00
+systemctl <span style=color:red>daemon-reload</span>
+systemctl <span style=color:red>restart kubelet</span>
+<span style=color:red>apt-mark hold</span> kubeadm kubelet kubectl
 </pre>
 
-<!--BREAK-->
-### kubeadm
-
-#### install
+#### uncordon workers on master
 <pre>
-sudo <span style=color:red>apt-mark unhold</span> kubeadm
-apt <span style=color:red>update</span>
-sudo apt <span style=color:red>install</span> -y kubeadm=1.28.2-00
-sudo <span style=color:red>apt-mark hold</span> kubeadm
+kubectl <span style=color:red>uncordon</span> node01
 </pre>
-#### upgrade
-<pre>
-sudo kubeadm <span style=color:red>upgrade node</span>
-</pre>
-
-### kubelet & kubectl
-
-#### drain
-<pre>
-kubectl <span style=color:red>drain</span> master-node --ignore-daemonsets <span style=color:blue>[ --delete-emptydir-data ]</span>
-</pre>
-#### install
-<pre>
-sudo <span style=color:red>apt-mark unhold</span> kubelet kubectl
-apt <span style=color:red>update</span>
-sudo apt <span style=color:red>install</span> -y kubelet=1.28.2-00 kubectl=1.28.2-00
-sudo <span style=color:red>apt-mark hold</span> kubelet kubectl
-</pre>
-#### restart
-<pre>
-sudo systemctl <span style=color:red>daemon-reload</span>
-sudo systemctl <span style=color:red>restart kubelet</span>
-</pre>
-#### uncordon
-<pre>
-kubectl <span style=color:red>uncordon</span> master-node
-</pre>
-<span style=color:green>_checkpoint: `kubectl get nodes`_</span>

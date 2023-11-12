@@ -15,5 +15,6 @@ alias kgpaw='kubectl get pods -A -o wide'
 alias kgaaw='kubectl get --all-namespaces --output wide all,pv,pvc,sc,cm | less -S'
 
 export do="--dry-run=client -o yaml"
+export fg="--force --grace-period=0"
 
 bind -x '"\C-l": clear'

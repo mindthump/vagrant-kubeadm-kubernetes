@@ -93,10 +93,10 @@ complete -o default -F __start_kubectl k
 export KUBECONFIG=/vagrant/configs/config
 EOF
 
-# Exclude for installation practice environment
+# Exclude for timed installation practice environment
 cat <<EOF | tee -a .bashrc
 set -o vi; export EDITOR=vim; LESS=-S do="--dry-run=client -o yaml"; alias h=history
-alias kgaa="kubectl get all -A | less -S" kaf="kubectl apply -f"
+alias kgaaw="kubectl get all -A -o wide | less -S" kaf="kubectl apply -f"
 alias kx='f() { [ "\$1" ] && kubectl config use-context \$1 || kubectl config current-context ; } ; f'
 alias kn='f() { [ "\$1" ] && kubectl config set-context --current --namespace \$1 || kubectl config view --minify | grep namespace | cut -d" " -f6 ; } ; f'
 bind -x '"\C-l": clear'
@@ -105,9 +105,10 @@ EOF
 sudo cp .bashrc /root/.bashrc
 
 # EXTRA TOOLS
-sudo apt install -y build-essential gcc bat neovim
-sudo mv /usr/bin/batcat /usr/bin/bat
-sudo -u vagrant /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-(echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> /home/vagrant/.profile
-sudo -i -u vagrant brew install jless ijq nmap iptables iproute2 ctop httpie htop mc the_silver_searcher tmux exa etcd broot
+# sudo apt install -y build-essential gcc bat neovim
+# sudo mv /usr/bin/batcat /usr/bin/bat
+# sudo -u vagrant /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# (echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> /home/vagrant/.profile
+# sudo -i -u vagrant brew install jless ijq ctop httpie htop mc the_silver_searcher tmux exa etcd broot
+
 echo "⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎⬆︎  EJC Tools"
