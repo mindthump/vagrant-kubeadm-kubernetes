@@ -3,15 +3,23 @@
 
 ## Documentation
 
-Current k8s version for CKA, CKAD, and CKS exam: 1.27
+Current k8s version for CKA, CKAD, and CKS exam: 1.28
 
 Refer to this link for documentation: https://devopscube.com/kubernetes-cluster-vagrant/
 
-## 🚀 CKA, CKAD, CKS, or KCNA Coupon Codes
+## CKA, CKAD, CKS, or KCNA Coupon Codes
 
-If you are preparing for CKA, CKAD, CKS, or KCNA exam, **save 20%** today using code **SCRIPT20** at https://kube.promo/devops. It is a limited-time offer. Or Check out [Linux Foundation coupon](https://scriptcrunch.com/linux-foundation-coupon/) page for the latest voucher codes.
+As part of our commitment to helping the DevOps community save money on Kubernetes Certifications, we continuously update the latest voucher codes from the Linux Foundation
 
-For the best savings, opt for the CKA + CKS bundle (**$210 Savings)**. Use code **DCUBE20** at https://kube.promo/bundle
+- 🚀  CKA, CKAD, CKS, or KCNA exam aspirants can **save 40%** today using code **LUNAR24** at https://kube.promo/devops. It is a limited-time offer from the Linux Foundation.
+
+The following are the best bundles to **save Extra Discount** with code **LUNAR24**
+
+- CKA + CKAD + CKS Exam bundle ($506 Savings): [kube.promo/k8s-bundle](https://kube.promo/k8s-bundle)
+- CKA + CKS Bundle ($355 Savings) [kube.promo/bundle](https://kube.promo/bundle)
+- KCNA + CKA ( $288 Savings) [kube.promo/kcka-bundle](https://kube.promo/kcna-cka)
+
+>Note: You have one year of validity to appear for the certification exam after registration
 
 ## Prerequisites
 
@@ -22,7 +30,7 @@ For the best savings, opt for the CKA + CKS bundle (**$210 Savings)**. Use code 
 
 The latest version of Virtualbox for Mac/Linux can cause issues.
 
-Create/edit the /etc/vbox/networks.conf file and add the following to avoid any network related issues.
+Create/edit the /etc/vbox/networks.conf file and add the following to avoid any network-related issues.
 <pre>* 0.0.0.0/0 ::/0</pre>
 
 or run below commands
